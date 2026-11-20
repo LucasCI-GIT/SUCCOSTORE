@@ -5,8 +5,9 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProductList from './components/ProductList';
 import Cart from './components/Cart';
+import PerfilUsuario from './components/PerfilUsuario';
 
-//  NO ELIMINAR AUN - TEST import { productos } from './data/products';
+//  NO ELIMINAR AUN - TEST   import { productos } from './data/products';
 
 import './App.css';
 
@@ -28,6 +29,8 @@ function App() {
       <Navbar cantidad={carrito.length} />
 
       <Hero />
+
+      <PerfilUsuario/>
 
       <main className="container py-5">
         <ProductList
