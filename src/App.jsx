@@ -6,7 +6,7 @@ import Hero from './components/Hero';
 import ProductList from './components/ProductList';
 import Cart from './components/Cart';
 
-import { productos } from './data/products';
+//  NO ELIMINAR AUN - TEST import { productos } from './data/products';
 
 import './App.css';
 
@@ -31,7 +31,6 @@ function App() {
 
       <main className="container py-5">
         <ProductList
-          productos={productos}
           agregarAlCarrito={agregarAlCarrito}
         />
 
