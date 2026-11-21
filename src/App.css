@@ -1,34 +1,74 @@
 
-.hero {
-  background: linear-gradient(135deg, #4338ca, #7c3aed);
-  color: white;
-  padding: 90px 20px;
+/* Estilos generales */
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
 }
 
-.hero h1 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-}
-
+/* Tarjetas de productos */
 .producto-card {
-  border: none;
-  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
   overflow: hidden;
-  transition: transform 0.2s ease;
+  background: #ffffff;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .producto-card:hover {
   transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(15, 23, 42, 0.1);
 }
 
+/* Imagen o emoji del producto */
 .producto-imagen {
   height: 180px;
-  background: #ede9fe;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: 65px;
 }
 
-.card-body {
+/* Contenido de las tarjetas */
+.producto-card .card-body {
   padding: 22px;
+}
+
+/* Botones */
+.producto-card .btn-primary {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.producto-card .btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+
+
+/* Buscador moderno de SUCCOSTORE */
+.buscador-succostore {
+  overflow: hidden;
+  background: white;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Borde azul alrededor de todo el buscador */
+.buscador-succostore:focus-within {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* Eliminar los bordes internos */
+.buscador-succostore .form-control,
+.buscador-succostore .input-group-text {
+  border: none;
+}
+
+/* Eliminar el borde rectangular al escribir */
+.buscador-succostore .form-control:focus {
+  box-shadow: none;
+  outline: none;
 }

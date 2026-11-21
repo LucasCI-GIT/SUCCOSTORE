@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from 'react';
 import ProductCard from './ProductCard';
 import { supabase } from '../lib/supabase';
 
-function ProductList({ agregarAlCarrito }) {
+function ProductList({ agregarAlCarrito, actualizarCatalogo }) {
   const [productos, setProductos] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('Todas');
@@ -11,24 +10,42 @@ function ProductList({ agregarAlCarrito }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let activo = true;
+
     async function cargarProductos() {
+      setCargando(true);
+
       const { data, error } = await supabase
-        .from('productos')
-        .select('*')
-        .order('creado_en', { ascending: false });
+        .from('publicaciones')
+        .select('id, titulo, descripcion, categoria, precio')
+        .order('id', { ascending: false });
+
+      if (!activo) return;
 
       if (error) {
         console.error(error);
-        setError('No se pudieron cargar los productos.');
+        setError('No se pudieron cargar las publicaciones.');
       } else {
-        setProductos(data ?? []);
+        const publicaciones = (data ?? []).map(publicacion => ({
+          ...publicacion,
+          nombre: publicacion.titulo,
+          precio: Number(publicacion.precio),
+          emoji: '🎨'
+        }));
+
+        setProductos(publicaciones);
+        setError('');
       }
 
       setCargando(false);
     }
 
     cargarProductos();
-  }, []);
+
+    return () => {
+      activo = false;
+    };
+  }, [actualizarCatalogo]);
 
   const filtrados = productos.filter(producto => {
     const coincideNombre = producto.nombre
@@ -42,67 +59,115 @@ function ProductList({ agregarAlCarrito }) {
     return coincideNombre && coincideCategoria;
   });
 
-  return (
-    <section id="catalogo">
-      <h2 className="fw-bold mb-4">
+
+
+return (
+  <section id="catalogo">
+
+    {/* Encabezado del catálogo */}
+    <div className="mb-4">
+      <h2 className="fw-bold mb-2">
         Explorar trabajos
       </h2>
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-8">
+      <p className="text-secondary mb-0">
+        Descubre proyectos y trabajos creados por estudiantes.
+      </p>
+    </div>
+
+    {/* Buscador y filtros */}
+    <div className="row g-3 mb-4">
+
+      {/* Buscador */}
+      <div className="col-md-8">
+        <div className="input-group buscador-succostore rounded-pill">
+          <span className="input-group-text bg-white border-end-0 ps-4">
+            🔍
+          </span>
+
           <input
-            className="form-control"
+            type="text"
+            className="form-control border-start-0 py-3 pe-4"
             placeholder="Buscar trabajos..."
+            aria-label="Buscar trabajos"
             value={busqueda}
             onChange={e => setBusqueda(e.target.value)}
           />
         </div>
-
-        <div className="col-md-4">
-          <select
-            className="form-select"
-            value={categoria}
-            onChange={e => setCategoria(e.target.value)}
-          >
-            <option>Todas</option>
-            <option>Diseño</option>
-            <option>Software</option>
-            <option>Arte</option>
-          </select>
-        </div>
       </div>
 
-      {cargando && <p>Cargando productos...</p>}
+      {/* Filtro de categorías */}
+      <div className="col-md-4">
+        <select
+          className="form-select rounded-pill shadow-sm py-3 px-4"
+          aria-label="Filtrar por categoría"
+          value={categoria}
+          onChange={e => setCategoria(e.target.value)}
+        >
+          <option>Todas</option>
+          <option>Diseño</option>
+          <option>Software</option>
+          <option>Arte</option>
+          <option>Plantillas</option>
+          <option>Otros</option>
+        </select>
+      </div>
+    </div>
 
-      {error && (
-        <div className="alert alert-danger">
-          {error}
-        </div>
-      )}
+    {/* Cantidad de resultados */}
+    {!cargando && !error && (
+      <p className="text-secondary small mb-4">
+        {filtrados.length === 1
+          ? '1 trabajo encontrado'
+          : `${filtrados.length} trabajos encontrados`}
+      </p>
+    )}
 
-      {!cargando && !error && (
-        <div className="row g-4">
-          {filtrados.map(producto => (
-            <ProductCard
-              key={producto.id}
-              producto={{
-                ...producto,
-                precio: Number(producto.precio),
-                emoji: '🎨'
-              }}
-              agregarAlCarrito={agregarAlCarrito}
-            />
-          ))}
-        </div>
-      )}
+    {/* Estado de carga */}
+    {cargando && (
+      <p className="text-secondary">
+        Cargando publicaciones...
+      </p>
+    )}
 
-      {!cargando && !error && filtrados.length === 0 && (
-        <p className="text-center text-muted py-5">
-          No encontramos trabajos con esos filtros.
+    {/* Mensaje de error */}
+    {error && (
+      <div className="alert alert-danger">
+        {error}
+      </div>
+    )}
+
+    {/* Tarjetas de productos */}
+    {!cargando && !error && filtrados.length > 0 && (
+      <div className="row g-4">
+        {filtrados.map(producto => (
+          <ProductCard
+            key={producto.id}
+            producto={producto}
+            agregarAlCarrito={agregarAlCarrito}
+          />
+        ))}
+      </div>
+    )}
+
+    {/* Sin resultados */}
+    {!cargando && !error && filtrados.length === 0 && (
+      <div className="text-center py-5">
+        <div className="fs-1 mb-3">🔎</div>
+
+        <h5 className="fw-semibold">
+          No encontramos trabajos
+        </h5>
+
+        <p className="text-secondary">
+          Prueba con otra búsqueda o categoría.
         </p>
-      )}
-    </section>
-  );
+      </div>
+    )}
+
+  </section>
+);
+
 }
 
 export default ProductList;

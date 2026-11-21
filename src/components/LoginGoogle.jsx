@@ -49,22 +49,22 @@ function LoginGoogle() {
       alert('No se pudo cerrar sesión.');
     }
   };
-
+  
   if (cargando) {
-    return <span className="text-white">Cargando...</span>;
-  }
+  return <span className="text-secondary">Cargando...</span>;
+}
 
   if (usuario) {
     return (
       <div className="d-flex align-items-center gap-2">
-        <span className="text-white">
-          Hola, {usuario.user_metadata?.full_name ||
-            usuario.email}
-        </span>
+        <span className="text-secondary small fw-medium">
+  Hola, {usuario.user_metadata?.full_name ||
+    usuario.email}
+</span>
 
         <button
           type="button"
-          className="btn btn-outline-light btn-sm"
+          className="btn btn-outline-danger btn-sm rounded-pill px-3"
           onClick={cerrarSesion}
         >
           Cerrar sesión
@@ -76,7 +76,7 @@ function LoginGoogle() {
   return (
     <button
       type="button"
-      className="btn btn-light btn-sm"
+      className="btn btn-primary btn-sm rounded-pill px-3"
       onClick={iniciarSesion}
     >
       Continuar con Google
