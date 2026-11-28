@@ -16,9 +16,9 @@ function ProductList({ agregarAlCarrito, actualizarCatalogo }) {
       setCargando(true);
 
       const { data, error } = await supabase
-        .from('publicaciones')
-        .select('id, titulo, descripcion, categoria, precio')
-        .order('id', { ascending: false });
+  .from('publicaciones')
+  .select('id, titulo, descripcion, categoria, precio, imagen_url')
+  .order('id', { ascending: false });
 
       if (!activo) return;
 
