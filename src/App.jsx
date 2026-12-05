@@ -9,6 +9,7 @@ import Cart from './components/Cart';
 import PerfilUsuario from './components/PerfilUsuario';
 import PublicarTrabajo from './components/PublicarTrabajo';
 import MisPublicaciones from './components/MisPublicaciones';
+import ProductDetail from './components/ProductDetail';
 
 // NO ELIMINAR AUN - TEST
 // import { productos } from './data/products';
@@ -164,6 +165,16 @@ return (
     <main className="container py-5">
       <PerfilUsuario />
     </main>
+  }
+/>
+
+{/* Página individual del producto */}
+<Route
+  path="/producto/:id"
+  element={
+    <ProductDetail
+      agregarAlCarrito={agregarAlCarrito}
+    />
   }
 />
 
