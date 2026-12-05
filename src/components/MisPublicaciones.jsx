@@ -58,9 +58,6 @@ async function eliminarArchivo(ruta) {
 function ImagenPublicacion({ url, titulo }) {
   const [errorImagen, setErrorImagen] = useState(false);
 
-  useEffect(() => {
-    setErrorImagen(false);
-  }, [url]);
 
   return (
     <div
@@ -163,22 +160,16 @@ function MisPublicaciones({
     };
   }, [usuario?.id, actualizarCatalogo]);
 
-  // Crear vista previa de la nueva imagen
+  // Liberar la URL temporal cuando cambie o se desmonte el componente
   useEffect(() => {
-    if (!nuevaImagen) {
-      setVistaPrevia('');
-      return;
-    }
-
-    const url = URL.createObjectURL(nuevaImagen);
-
-    setVistaPrevia(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [nuevaImagen]);
+    return () => {
+      if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
+    };
+  }, [vistaPrevia]);
 
   function limpiarSeleccionImagen() {
     setNuevaImagen(null);
+    setVistaPrevia('');
 
     if (inputImagenRef.current) {
       inputImagenRef.current.value = '';
@@ -246,6 +237,7 @@ function MisPublicaciones({
     }
 
     setNuevaImagen(archivo);
+    setVistaPrevia(URL.createObjectURL(archivo));
     setQuitarImagenActual(false);
   }
 
@@ -587,7 +579,12 @@ function MisPublicaciones({
           </p>
 
           <div className="row g-4">
-            {publicaciones.map(publicacion => (
+            {publicaciones.map(publicacion => {
+              const urlVisible = editandoId === publicacion.id
+                ? vistaPrevia || (quitarImagenActual ? null : publicacion.imagen_url)
+                : publicacion.imagen_url;
+
+              return (
               <div
                 className="col-md-6 col-lg-4"
                 key={publicacion.id}
@@ -596,14 +593,8 @@ function MisPublicaciones({
 
                   {/* Imagen de la publicación */}
                   <ImagenPublicacion
-                    url={
-                      editandoId === publicacion.id
-                        ? vistaPrevia ||
-                          (quitarImagenActual
-                            ? null
-                            : publicacion.imagen_url)
-                        : publicacion.imagen_url
-                    }
+                    key={urlVisible || 'sin-imagen'}
+                    url={urlVisible}
                     titulo={publicacion.titulo}
                   />
 
@@ -837,7 +828,8 @@ function MisPublicaciones({
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </>
       )}

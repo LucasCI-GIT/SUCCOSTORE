@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
@@ -24,18 +23,12 @@ function PublicarTrabajo({ onPublicado }) {
 
   const inputImagenRef = useRef(null);
 
-  // Crear y liberar la vista previa
+  // Liberar la URL temporal cuando cambia o se desmonta el componente
   useEffect(() => {
-    if (!imagen) {
-      setVistaPrevia('');
-      return;
-    }
+    if (!vistaPrevia) return;
 
-    const url = URL.createObjectURL(imagen);
-    setVistaPrevia(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [imagen]);
+    return () => URL.revokeObjectURL(vistaPrevia);
+  }, [vistaPrevia]);
 
   // Seleccionar y validar imagen
   function seleccionarImagen(e) {
@@ -58,11 +51,13 @@ function PublicarTrabajo({ onPublicado }) {
     }
 
     setImagen(archivo);
+    setVistaPrevia(URL.createObjectURL(archivo));
   }
 
   // Quitar imagen seleccionada
   function quitarImagen() {
     setImagen(null);
+    setVistaPrevia('');
 
     if (inputImagenRef.current) {
       inputImagenRef.current.value = '';

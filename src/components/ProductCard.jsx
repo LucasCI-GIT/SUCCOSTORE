@@ -1,44 +1,48 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
-function ProductCard({ producto, agregarAlCarrito }) {
+function ImagenProducto({ producto }) {
   const [errorImagen, setErrorImagen] = useState(false);
 
-  // Reiniciar el estado si cambia la imagen
-  useEffect(() => {
-    setErrorImagen(false);
-  }, [producto.imagen_url]);
+  return (
+    <div
+      className="producto-imagen overflow-hidden"
+      style={{
+        height: '220px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {producto.imagen_url && !errorImagen ? (
+        <img
+          src={producto.imagen_url}
+          alt={producto.nombre}
+          loading="lazy"
+          onError={() => setErrorImagen(true)}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+          }}
+        />
+      ) : (
+        <span>{producto.emoji || '🎨'}</span>
+      )}
+    </div>
+  );
+}
 
+function ProductCard({ producto, agregarAlCarrito }) {
   return (
     <div className="col-md-6 col-lg-4">
       <div className="card h-100 producto-card">
 
         {/* Imagen del producto */}
-        <div
-          className="producto-imagen overflow-hidden"
-          style={{
-            height: '220px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {producto.imagen_url && !errorImagen ? (
-            <img
-              src={producto.imagen_url}
-              alt={producto.nombre}
-              loading="lazy"
-              onError={() => setErrorImagen(true)}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
-          ) : (
-            <span>{producto.emoji || '🎨'}</span>
-          )}
-        </div>
+        <ImagenProducto
+          key={producto.imagen_url || 'sin-imagen'}
+          producto={producto}
+        />
 
         {/* Información */}
         <div className="card-body d-flex flex-column">
