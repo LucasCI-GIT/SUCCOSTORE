@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { supabase } from './lib/supabase';
@@ -11,6 +12,7 @@ import PublicarTrabajo from './components/PublicarTrabajo';
 import MisPublicaciones from './components/MisPublicaciones';
 import ProductDetail from './components/ProductDetail';
 import Favoritos from './components/Favoritos';
+import MisCompras from './components/MisCompras';
 import useFavoritos from './hooks/useFavoritos';
 
 // NO ELIMINAR AUN - TEST
@@ -18,15 +20,71 @@ import useFavoritos from './hooks/useFavoritos';
 
 import './App.css';
 
+// Separar el carrito local del carrito de Cloud
+const CLAVE_CARRITO =
+  `succostore_carrito_${import.meta.env.VITE_SUPABASE_URL}`;
+
+// Recuperar carrito almacenado
+function cargarCarrito() {
+  try {
+    const guardado = localStorage.getItem(CLAVE_CARRITO);
+
+    if (!guardado) {
+      return [];
+    }
+
+    const productos = JSON.parse(guardado);
+
+    if (!Array.isArray(productos)) {
+      return [];
+    }
+
+    const ids = new Set();
+
+    return productos.filter(producto => {
+      if (
+        !producto ||
+        !producto.id ||
+        producto.precio == null ||
+        producto.precio === '' ||
+        !Number.isFinite(Number(producto.precio)) ||
+        Number(producto.precio) < 0 ||
+        ids.has(producto.id)
+      ) {
+        return false;
+      }
+
+      ids.add(producto.id);
+      return true;
+    });
+  } catch {
+    return [];
+  }
+}
+
 function App() {
-  const [carrito, setCarrito] = useState([]);
+  const [carrito, setCarrito] = useState(cargarCarrito);
   const [usuario, setUsuario] = useState(null);
   const [actualizarCatalogo, setActualizarCatalogo] = useState(0);
-const sistemaFavoritos = useFavoritos(
-  usuario,
-  actualizarCatalogo
-);
 
+  const sistemaFavoritos = useFavoritos(
+    usuario,
+    actualizarCatalogo
+  );
+
+  // Guardar carrito cuando cambie
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CLAVE_CARRITO,
+        JSON.stringify(carrito)
+      );
+    } catch {
+      console.warn('No se pudo guardar el carrito.');
+    }
+  }, [carrito]);
+
+  // Administrar sesión
   useEffect(() => {
     let activo = true;
 
@@ -47,14 +105,41 @@ const sistemaFavoritos = useFavoritos(
     };
   }, []);
 
+  // Agregar producto evitando duplicados
   function agregarAlCarrito(producto) {
-    setCarrito(actual => [...actual, producto]);
+    if (
+      !producto?.id ||
+      producto.precio == null ||
+      producto.precio === '' ||
+      !Number.isFinite(Number(producto.precio)) ||
+      Number(producto.precio) < 0
+    ) {
+      return;
+    }
+
+    setCarrito(actual => {
+      const existe = actual.some(
+        item => item.id === producto.id
+      );
+
+      if (existe) {
+        return actual;
+      }
+
+      return [...actual, producto];
+    });
   }
 
+  // Eliminar producto
   function quitarDelCarrito(indice) {
     setCarrito(actual =>
       actual.filter((_, i) => i !== indice)
     );
+  }
+
+  // Vaciar carrito
+  function vaciarCarrito() {
+    setCarrito([]);
   }
 
   // Actualizar catálogo después de publicar
@@ -62,159 +147,158 @@ const sistemaFavoritos = useFavoritos(
     setActualizarCatalogo(actual => actual + 1);
   }
 
-  
-return (
-  <>
-    <Navbar
-  cantidad={carrito.length}
-  cantidadFavoritos={sistemaFavoritos.cantidadFavoritos}
-/>
-
-    <Routes>
-      {/* Página de inicio */}
-      
-{/* Página de inicio */}
-<Route
-  path="/"
-  element={
+  return (
     <>
-      <Hero />
+      <Navbar
+        cantidad={carrito.length}
+        cantidadFavoritos={sistemaFavoritos.cantidadFavoritos}
+      />
 
-      <main className="container py-5">
-        <h2 className="fw-bold text-center mb-3">
-          Bienvenido a SUCCOSTORE
-        </h2>
+      <Routes>
+        {/* Página de inicio */}
+        <Route
+          path="/"
+          element={
+            <>
+              <Hero />
 
-        <p className="text-center text-muted mb-4">
-          Un espacio donde los estudiantes pueden
-          descubrir, compartir y ofrecer sus trabajos.
-        </p>
+              <main className="container py-5">
+                <h2 className="fw-bold text-center mb-3">
+                  Bienvenido a SUCCOSTORE
+                </h2>
 
-        <ProductList
-  agregarAlCarrito={agregarAlCarrito}
-  actualizarCatalogo={actualizarCatalogo}
-  sistemaFavoritos={sistemaFavoritos}
-/>
-      </main>
-    </>
-  }
-/>
+                <p className="text-center text-muted mb-4">
+                  Un espacio donde los estudiantes pueden
+                  descubrir, compartir y ofrecer sus trabajos.
+                </p>
 
+                <ProductList
+                  agregarAlCarrito={agregarAlCarrito}
+                  actualizarCatalogo={actualizarCatalogo}
+                  sistemaFavoritos={sistemaFavoritos}
+                />
+              </main>
+            </>
+          }
+        />
 
-      {/* Página independiente para explorar */}
-      <Route
-        path="/explorar"
-        element={
-          <main className="container py-5">
-            <ProductList
+        {/* Explorar */}
+        <Route
+          path="/explorar"
+          element={
+            <main className="container py-5">
+              <ProductList
+                agregarAlCarrito={agregarAlCarrito}
+                actualizarCatalogo={actualizarCatalogo}
+                sistemaFavoritos={sistemaFavoritos}
+              />
+            </main>
+          }
+        />
+
+        {/* Carrito */}
+        <Route
+          path="/carrito"
+          element={
+            <main className="container py-5">
+              <Cart
+                carrito={carrito}
+                quitarDelCarrito={quitarDelCarrito}
+                vaciarCarrito={vaciarCarrito}
+                usuario={usuario}
+              />
+            </main>
+          }
+        />
+
+        {/* Mis compras - NUEVO */}
+        <Route
+          path="/mis-compras"
+          element={
+            <main className="container py-5">
+              <MisCompras usuario={usuario} />
+            </main>
+          }
+        />
+
+        {/* Mis publicaciones */}
+        <Route
+          path="/mis-publicaciones"
+          element={
+            <main className="container py-5">
+              {usuario ? (
+                <MisPublicaciones
+                  usuario={usuario}
+                  actualizarCatalogo={actualizarCatalogo}
+                  onActualizado={actualizarPublicaciones}
+                />
+              ) : (
+                <div className="alert alert-warning">
+                  Inicia sesión para administrar tus publicaciones.
+                </div>
+              )}
+            </main>
+          }
+        />
+
+        {/* Publicar trabajos */}
+        <Route
+          path="/publicar"
+          element={
+            <main className="container py-5">
+              {usuario ? (
+                <PublicarTrabajo
+                  onPublicado={actualizarPublicaciones}
+                />
+              ) : (
+                <div className="alert alert-warning">
+                  Inicia sesión con Google para publicar tus trabajos.
+                </div>
+              )}
+            </main>
+          }
+        />
+
+        {/* Mi perfil */}
+        <Route
+          path="/perfil"
+          element={
+            <main className="container py-5">
+              <PerfilUsuario />
+            </main>
+          }
+        />
+
+        {/* Detalles del producto */}
+        <Route
+          path="/producto/:id"
+          element={
+            <ProductDetail
               agregarAlCarrito={agregarAlCarrito}
-              actualizarCatalogo={actualizarCatalogo}
               sistemaFavoritos={sistemaFavoritos}
             />
-          </main>
-        }
-      />
-
-{/* Página independiente del carrito */}
-<Route
-  path="/carrito"
-  element={
-    <main className="container py-5">
-      <Cart
-        carrito={carrito}
-        quitarDelCarrito={quitarDelCarrito}
-      />
-    </main>
-  }
-/>
-
-
-{/* Página independiente de Mis publicaciones */}
-<Route
-  path="/mis-publicaciones"
-  element={
-    <main className="container py-5">
-      {usuario ? (
-        <MisPublicaciones
-          usuario={usuario}
-          actualizarCatalogo={actualizarCatalogo}
-          onActualizado={actualizarPublicaciones}
+          }
         />
-      ) : (
-        <div className="alert alert-warning">
-          Inicia sesión para administrar tus publicaciones.
-        </div>
-      )}
-    </main>
-  }
-/>
 
-
-{/* Página independiente para publicar trabajos */}
-<Route
-  path="/publicar"
-  element={
-    <main className="container py-5">
-      {usuario ? (
-        <PublicarTrabajo
-          onPublicado={actualizarPublicaciones}
+        {/* Favoritos */}
+        <Route
+          path="/favoritos"
+          element={
+            <Favoritos
+              key={usuario?.id ?? 'visitante'}
+              usuario={usuario}
+              sistemaFavoritos={sistemaFavoritos}
+              agregarAlCarrito={agregarAlCarrito}
+            />
+          }
         />
-      ) : (
-        <div className="alert alert-warning">
-          Inicia sesión con Google para publicar tus trabajos.
-        </div>
-      )}
-    </main>
-  }
-/>
+      </Routes>
 
-
-{/* Página independiente de Mi perfil */}
-<Route
-  path="/perfil"
-  element={
-    <main className="container py-5">
-      <PerfilUsuario />
-    </main>
-  }
-/>
-
-{/* Página individual del producto */}
-<Route
-  path="/producto/:id"
-  element={
-    <ProductDetail
-      agregarAlCarrito={agregarAlCarrito}
-      sistemaFavoritos={sistemaFavoritos}
-    />
-  }
-/>
-
-
-{/* Página independiente de favoritos */}
-<Route
-  path="/favoritos"
-  element={
-    <Favoritos
-      key={usuario?.id ?? 'visitante'}
-      usuario={usuario}
-      sistemaFavoritos={sistemaFavoritos}
-      agregarAlCarrito={agregarAlCarrito}
-    />
-  }
-/>
-
-
-
-    </Routes>
-    
-
-    <footer className="bg-dark text-white text-center py-4">
-      SUCCOSTORE © 2026 — Talento estudiantil
-    </footer>
-  </>
-);
-
+      <footer className="bg-dark text-white text-center py-4">
+        SUCCOSTORE © 2026 — Talento estudiantil
+      </footer>
+    </>
+  );
 }
 
 export default App;
