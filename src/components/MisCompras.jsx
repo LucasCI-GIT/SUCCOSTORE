@@ -253,6 +253,13 @@ function MisCompras({ usuario }) {
     import.meta.env.VITE_SUPABASE_URL ===
       'http://127.0.0.1:54321';
 
+  const entornoDemo =
+    import.meta.env.VITE_APP_DEMO === 'true' &&
+    import.meta.env.VITE_SUPABASE_URL ===
+      'https://rnraddjiyviegwyifzhr.supabase.co';
+
+  const comprasHabilitadas = entornoLocal || entornoDemo;
+
   return (
     <section className="container my-4">
 
@@ -275,11 +282,11 @@ function MisCompras({ usuario }) {
           Inicia sesión para consultar tus compras.
         </div>
 
-      ) : !entornoLocal ? (
+        ) : !comprasHabilitadas ? (
 
         <div className="alert alert-info">
-          El historial de compras está disponible
-          en el entorno local de pruebas.
+        El historial de compras está disponible
+        en los entornos local y académico.
         </div>
 
       ) : (

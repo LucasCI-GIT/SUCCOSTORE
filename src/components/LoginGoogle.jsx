@@ -7,6 +7,19 @@ const modoPruebas =
   import.meta.env.MODE === 'testing' &&
   import.meta.env.VITE_SUPABASE_URL === 'http://127.0.0.1:54321';
 
+const modoDemo =
+  import.meta.env.VITE_APP_DEMO === 'true' &&
+  import.meta.env.VITE_SUPABASE_URL ===
+    'https://rnraddjiyviegwyifzhr.supabase.co';
+
+const accesoConCorreo = modoPruebas || modoDemo;
+
+const configuracionInvalida =
+  (import.meta.env.MODE === 'testing' && !modoPruebas) ||
+  (import.meta.env.VITE_APP_DEMO === 'true' && !modoDemo) ||
+  (import.meta.env.VITE_SUPABASE_URL ===
+    'https://rnraddjiyviegwyifzhr.supabase.co' && !modoDemo);
+
 function LoginGoogle() {
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -16,6 +29,8 @@ function LoginGoogle() {
   const [errorLogin, setErrorLogin] = useState('');
 
   useEffect(() => {
+    if (configuracionInvalida) return;
+
     let activo = true;
 
     supabase.auth.getUser().then(({ data, error }) => {
@@ -45,6 +60,8 @@ function LoginGoogle() {
   }, []);
 
   const iniciarSesion = async () => {
+    if (accesoConCorreo || configuracionInvalida) return;
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -58,10 +75,14 @@ function LoginGoogle() {
     }
   };
 
-  const iniciarSesionLocal = async (evento) => {
+  const iniciarSesionCorreo = async (evento) => {
     evento.preventDefault();
 
-    if (!modoPruebas || procesando) return;
+    if (
+      !accesoConCorreo ||
+      configuracionInvalida ||
+      procesando
+    ) return;
 
     setErrorLogin('');
     setProcesando(true);
@@ -74,14 +95,14 @@ function LoginGoogle() {
 
       if (error) {
         setErrorLogin(
-          'No se pudo iniciar sesión. Verifica tus credenciales de prueba.'
+          'No se pudo iniciar sesión. Verifica tus credenciales.'
         );
         return;
       }
 
       setCorreo('');
     } catch {
-      setErrorLogin('Ocurrió un error al conectar con Supabase local.');
+      setErrorLogin('Ocurrió un error al conectar con Supabase.');
     } finally {
       setContrasena('');
       setProcesando(false);
@@ -96,6 +117,14 @@ function LoginGoogle() {
     }
   };
 
+  if (configuracionInvalida) {
+    return (
+      <span className="text-danger small">
+        Configuración de entorno incorrecta.
+      </span>
+    );
+  }
+
   if (cargando) {
     return <span className="text-secondary">Cargando...</span>;
   }
@@ -106,6 +135,12 @@ function LoginGoogle() {
         {modoPruebas && (
           <span className="badge bg-warning text-dark">
             LOCAL
+          </span>
+        )}
+
+        {modoDemo && (
+          <span className="badge bg-info text-dark">
+            DEMO
           </span>
         )}
 
@@ -124,17 +159,19 @@ function LoginGoogle() {
     );
   }
 
-  if (modoPruebas) {
+  if (accesoConCorreo) {
     return (
       <div className="dropdown">
         <button
           type="button"
-          className="btn btn-warning btn-sm rounded-pill px-3 dropdown-toggle"
+          className={`btn ${
+            modoDemo ? 'btn-primary' : 'btn-warning'
+          } btn-sm rounded-pill px-3 dropdown-toggle`}
           data-bs-toggle="dropdown"
           data-bs-auto-close="outside"
           aria-expanded="false"
         >
-          Acceso de prueba
+          {modoDemo ? 'Iniciar sesión' : 'Acceso de prueba'}
         </button>
 
         <div
@@ -142,14 +179,16 @@ function LoginGoogle() {
           style={{ minWidth: '280px' }}
         >
           <h6 className="fw-bold mb-2">
-            Supabase local
+            {modoDemo ? 'Acceso académico' : 'Supabase local'}
           </h6>
 
           <p className="small text-secondary">
-            Acceso exclusivo para usuarios ficticios.
+            {modoDemo
+              ? 'Bienvenido a la demostración de SUCCOSTORE.'
+              : 'Acceso exclusivo para usuarios ficticios.'}
           </p>
 
-          <form onSubmit={iniciarSesionLocal}>
+          <form onSubmit={iniciarSesionCorreo}>
             <div className="mb-3">
               <label
                 htmlFor="correo-prueba"
@@ -164,7 +203,11 @@ function LoginGoogle() {
                 className="form-control form-control-sm"
                 value={correo}
                 onChange={(e) => setCorreo(e.target.value)}
-                placeholder="Correo de prueba"
+                placeholder={
+                  modoDemo
+                    ? 'Correo de acceso'
+                    : 'Correo de prueba'
+                }
                 autoComplete="username"
                 required
                 disabled={procesando}

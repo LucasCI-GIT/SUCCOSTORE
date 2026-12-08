@@ -46,11 +46,18 @@ function Cart({
 
   const bloqueoCompra = useRef(false);
 
-  const entornoLocal =
-    import.meta.env.DEV &&
-    import.meta.env.MODE === 'testing' &&
-    import.meta.env.VITE_SUPABASE_URL ===
-      'http://127.0.0.1:54321';
+const entornoLocal =
+  import.meta.env.DEV &&
+  import.meta.env.MODE === 'testing' &&
+  import.meta.env.VITE_SUPABASE_URL ===
+    'http://127.0.0.1:54321';
+
+const entornoDemo =
+  import.meta.env.VITE_APP_DEMO === 'true' &&
+  import.meta.env.VITE_SUPABASE_URL ===
+    'https://rnraddjiyviegwyifzhr.supabase.co';
+
+const comprasHabilitadas = entornoLocal || entornoDemo;
 
   const total = carrito.reduce(
     (suma, producto) => suma + Number(producto.precio),
@@ -130,7 +137,7 @@ function Cart({
   async function finalizarCompra() {
     if (
       !usuario ||
-      !entornoLocal ||
+      !comprasHabilitadas ||
       carrito.length === 0 ||
       bloqueoCompra.current ||
       registroPendiente
@@ -179,7 +186,7 @@ function Cart({
   async function confirmarPedido() {
     if (
       !usuario ||
-      !entornoLocal ||
+      !comprasHabilitadas ||
       !revisionValida ||
       bloqueoCompra.current ||
       registroPendiente
@@ -529,7 +536,7 @@ function Cart({
           {/* Resumen del pedido */}
           <div className="col-lg-4">
 
-            <div className="card border-0 shadow-sm rounded-4 p-4">
+            <div classNamEl registroe="card border-0 shadow-sm rounded-4 p-4">
 
               <h5 className="fw-bold mb-4">
                 Resumen del pedido
@@ -573,10 +580,10 @@ function Cart({
                 </div>
               )}
 
-              {!entornoLocal && (
+              {!comprasHabilitadas && (
                 <div className="alert alert-warning small mt-3 mb-0">
                   El registro de pedidos está disponible
-                  únicamente en el entorno local de pruebas.
+                  únicamente en los entornos local y académico.
                 </div>
               )}
 
@@ -585,7 +592,7 @@ function Cart({
                 className="btn btn-primary btn-lg rounded-pill w-100 mt-4"
                 disabled={
                   !usuario ||
-                  !entornoLocal ||
+                  !comprasHabilitadas ||
                   procesando ||
                   registroPendiente
                 }
