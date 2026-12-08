@@ -371,6 +371,50 @@ async function comprobarSesionAnonima() {
   console.log('OK: Cliente sin sesión autenticada.');
 }
 
+async function comprobarArchivoInvalido(
+  cliente,
+  ruta,
+  contenido,
+  contentType,
+  tipoPrueba
+) {
+  const { error } = await cliente.storage
+    .from(BUCKET)
+    .upload(ruta, contenido, {
+      contentType,
+      upsert: false,
+    });
+
+  if (!error) {
+    throw new Error(
+      `FALLO: Storage permitió ${tipoPrueba}.`
+    );
+  }
+
+  const mensaje = error.message.toLowerCase();
+  const estado = String(error.statusCode ?? '');
+
+  const rechazoCorrecto =
+    tipoPrueba === 'formato inválido'
+      ? estado === '415' ||
+        /mime|media type|content.type/.test(mensaje)
+      : estado === '413' ||
+        /size|too large|maximum|exceeded/.test(mensaje);
+
+  if (!rechazoCorrecto) {
+    throw new Error(
+      `No se pudo confirmar el rechazo: ${error.message}`
+    );
+  }
+
+  if (await existeImagen(cliente, ruta)) {
+    throw new Error(
+      'FALLO: El archivo inválido quedó almacenado.'
+    );
+  }
+
+  console.log(`OK: Storage rechazó ${tipoPrueba}.`);
+}
 
 async function ejecutarPruebas() {
   console.log('\n=== SUCCOSTORE: PRUEBAS DE STORAGE ===\n');
@@ -454,6 +498,46 @@ async function ejecutarPruebas() {
     console.log('OK: Imagen del usuario B verificada.');
 
     console.log('\n=== PRUEBAS DE SUBIDA SUPERADAS ===\n');
+
+    console.log('\n=== PRUEBAS DE RESTRICCIONES ===\n');
+
+const rutaFormatoInvalido =
+  `${usuarioA.id}/test-${identificador}-invalido.txt`;
+
+const rutaTamanoInvalido =
+  `${usuarioA.id}/test-${identificador}-grande.png`;
+
+archivos.push(
+  { cliente: clienteA, ruta: rutaFormatoInvalido },
+  { cliente: clienteA, ruta: rutaTamanoInvalido }
+);
+
+// Comprobar formato no permitido
+await comprobarArchivoInvalido(
+  clienteA,
+  rutaFormatoInvalido,
+  Buffer.from('Archivo de prueba'),
+  'text/plain',
+  'formato inválido'
+);
+
+// Comprobar tamaño superior a 5 MiB
+const archivoGrande = Buffer.concat([
+  imagenPrueba,
+  Buffer.alloc(5 * 1024 * 1024),
+]);
+
+await comprobarArchivoInvalido(
+  clienteA,
+  rutaTamanoInvalido,
+  archivoGrande,
+  'image/png',
+  'tamaño superior a 5 MiB'
+);
+
+console.log(
+  '\n=== PRUEBAS DE RESTRICCIONES SUPERADAS ===\n'
+);
 
     // PRUEBAS DE ACTUALIZACIÓN
 
