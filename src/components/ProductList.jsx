@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import ProductCard from './ProductCard';
 import { supabase } from '../lib/supabase';
 
-function ProductList({ agregarAlCarrito, actualizarCatalogo }) {
+function ProductList({
+  agregarAlCarrito,
+  actualizarCatalogo,
+  sistemaFavoritos,
+}) {
   const [productos, setProductos] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('Todas');
@@ -138,17 +142,18 @@ return (
     )}
 
     {/* Tarjetas de productos */}
-    {!cargando && !error && filtrados.length > 0 && (
-      <div className="row g-4">
-        {filtrados.map(producto => (
-          <ProductCard
-            key={producto.id}
-            producto={producto}
-            agregarAlCarrito={agregarAlCarrito}
-          />
-        ))}
-      </div>
-    )}
+{!cargando && !error && filtrados.length > 0 && (
+  <div className="row g-4">
+    {filtrados.map(producto => (
+      <ProductCard
+        key={producto.id}
+        producto={producto}
+        agregarAlCarrito={agregarAlCarrito}
+        sistemaFavoritos={sistemaFavoritos}
+      />
+    ))}
+  </div>
+)}
 
     {/* Sin resultados */}
     {!cargando && !error && filtrados.length === 0 && (

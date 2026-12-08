@@ -5,6 +5,11 @@ import { supabase } from '../lib/supabase';
 function useFavoritos(usuario, actualizarCatalogo = 0) {
   const usuarioId = usuario?.id ?? null;
 
+  const [sesionActual, setSesionActual] = useState({
+    usuarioId,
+    generacion: 0,
+  });
+
   const [resultado, setResultado] = useState(null);
   const [operacion, setOperacion] = useState(null);
   const [errorOperacion, setErrorOperacion] = useState(null);
@@ -13,8 +18,22 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
   const bloqueoRef = useRef(null);
   const sesionRef = useRef(null);
 
+  // Detectar cambios de cuenta o cierre de sesión
+  if (sesionActual.usuarioId !== usuarioId) {
+    setSesionActual({
+      usuarioId,
+      generacion: sesionActual.generacion + 1,
+    });
+  }
+
+  const generacion = sesionActual.generacion;
+
+  // Identificar cada sesión de manera independiente
   useEffect(() => {
-    const sesion = { usuarioId };
+    const sesion = {
+      usuarioId,
+      generacion,
+    };
 
     sesionRef.current = sesion;
 
@@ -23,7 +42,7 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
         sesionRef.current = null;
       }
     };
-  }, [usuarioId]);
+  }, [usuarioId, generacion]);
 
   // Cargar favoritos del usuario
   useEffect(() => {
@@ -43,6 +62,7 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
         setResultado({
           usuarioId,
+          generacion,
           actualizarCatalogo,
           recarga,
           favoritos: data.map(
@@ -57,6 +77,7 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
         setResultado({
           usuarioId,
+          generacion,
           actualizarCatalogo,
           recarga,
           favoritos: [],
@@ -72,12 +93,18 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
     return () => {
       activo = false;
     };
-  }, [usuarioId, actualizarCatalogo, recarga]);
+  }, [
+    usuarioId,
+    generacion,
+    actualizarCatalogo,
+    recarga,
+  ]);
 
-  // Mostrar únicamente favoritos de la cuenta actual
+  // Mostrar únicamente datos de la sesión actual
   const resultadoActual =
     usuarioId !== null &&
     resultado?.usuarioId === usuarioId &&
+    resultado?.generacion === generacion &&
     resultado?.actualizarCatalogo === actualizarCatalogo &&
     resultado?.recarga === recarga;
 
@@ -94,12 +121,16 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
   const errorFavoritos =
     errorCarga ||
-    (errorOperacion?.usuarioId === usuarioId
-      ? errorOperacion.mensaje
-      : '');
+    (
+      errorOperacion?.usuarioId === usuarioId &&
+      errorOperacion?.generacion === generacion
+        ? errorOperacion.mensaje
+        : ''
+    );
 
   const procesandoFavorito =
-    operacion?.usuarioId === usuarioId
+    operacion?.usuarioId === usuarioId &&
+    operacion?.generacion === generacion
       ? operacion.publicacionId
       : null;
 
@@ -133,11 +164,18 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
     const sesion = sesionRef.current;
 
-    if (!sesion || sesion.usuarioId !== usuarioId) {
-      return { ok: false, mensaje: 'Sesión no disponible.' };
+    if (
+      !sesion ||
+      sesion.usuarioId !== usuarioId ||
+      sesion.generacion !== generacion
+    ) {
+      return {
+        ok: false,
+        mensaje: 'Sesión no disponible.',
+      };
     }
 
-    if (bloqueoRef.current?.sesion === sesion) {
+    if (bloqueoRef.current) {
       return {
         ok: false,
         mensaje: 'Espera a que termine la operación anterior.',
@@ -150,6 +188,7 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
     setOperacion({
       usuarioId,
+      generacion,
       publicacionId,
     });
 
@@ -174,22 +213,18 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
             publicacion_id: publicacionId,
           });
 
-        // 23505 significa que el favorito ya existe
+        // Evitar errores por favoritos duplicados
         if (error && error.code !== '23505') {
           throw error;
         }
       }
 
-      // Evitar actualizar otra cuenta
       if (sesionRef.current !== sesion) {
         return {
           ok: false,
           mensaje: 'La sesión ha cambiado.',
         };
       }
-
-      // Consultar nuevamente los datos de Supabase
-      setRecarga((actual) => actual + 1);
 
       return {
         ok: true,
@@ -206,10 +241,9 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
       if (sesionRef.current === sesion) {
         setErrorOperacion({
           usuarioId,
+          generacion,
           mensaje,
         });
-
-        setRecarga((actual) => actual + 1);
       }
 
       return {
@@ -223,6 +257,12 @@ function useFavoritos(usuario, actualizarCatalogo = 0) {
 
       if (sesionRef.current === sesion) {
         setOperacion(null);
+      }
+
+      // Volver a consultar los datos cuando termine
+      // la solicitud, incluso si cambió la sesión
+      if (sesionRef.current?.usuarioId) {
+        setRecarga((actual) => actual + 1);
       }
     }
   }

@@ -10,6 +10,8 @@ import PerfilUsuario from './components/PerfilUsuario';
 import PublicarTrabajo from './components/PublicarTrabajo';
 import MisPublicaciones from './components/MisPublicaciones';
 import ProductDetail from './components/ProductDetail';
+import Favoritos from './components/Favoritos';
+import useFavoritos from './hooks/useFavoritos';
 
 // NO ELIMINAR AUN - TEST
 // import { productos } from './data/products';
@@ -20,6 +22,10 @@ function App() {
   const [carrito, setCarrito] = useState([]);
   const [usuario, setUsuario] = useState(null);
   const [actualizarCatalogo, setActualizarCatalogo] = useState(0);
+const sistemaFavoritos = useFavoritos(
+  usuario,
+  actualizarCatalogo
+);
 
   useEffect(() => {
     let activo = true;
@@ -59,7 +65,10 @@ function App() {
   
 return (
   <>
-    <Navbar cantidad={carrito.length} />
+    <Navbar
+  cantidad={carrito.length}
+  cantidadFavoritos={sistemaFavoritos.cantidadFavoritos}
+/>
 
     <Routes>
       {/* Página de inicio */}
@@ -82,9 +91,10 @@ return (
         </p>
 
         <ProductList
-          agregarAlCarrito={agregarAlCarrito}
-          actualizarCatalogo={actualizarCatalogo}
-        />
+  agregarAlCarrito={agregarAlCarrito}
+  actualizarCatalogo={actualizarCatalogo}
+  sistemaFavoritos={sistemaFavoritos}
+/>
       </main>
     </>
   }
@@ -99,6 +109,7 @@ return (
             <ProductList
               agregarAlCarrito={agregarAlCarrito}
               actualizarCatalogo={actualizarCatalogo}
+              sistemaFavoritos={sistemaFavoritos}
             />
           </main>
         }
@@ -174,9 +185,25 @@ return (
   element={
     <ProductDetail
       agregarAlCarrito={agregarAlCarrito}
+      sistemaFavoritos={sistemaFavoritos}
     />
   }
 />
+
+
+{/* Página independiente de favoritos */}
+<Route
+  path="/favoritos"
+  element={
+    <Favoritos
+      key={usuario?.id ?? 'visitante'}
+      usuario={usuario}
+      sistemaFavoritos={sistemaFavoritos}
+      agregarAlCarrito={agregarAlCarrito}
+    />
+  }
+/>
+
 
 
     </Routes>

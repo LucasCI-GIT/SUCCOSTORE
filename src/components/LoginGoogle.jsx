@@ -8,9 +8,9 @@ function LoginGoogle() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data, error }) => {
-      if (error) {
-        console.error('Error de autenticación:', error.message);
-      }
+      if (error && error.name !== 'AuthSessionMissingError') {
+  console.error('Error de autenticación:', error.message);
+}
 
       setUsuario(data?.user ?? null);
       setCargando(false);

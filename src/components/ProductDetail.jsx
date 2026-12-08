@@ -136,11 +136,16 @@ function InformacionVendedor({ usuarioId }) {
   );
 }
 
-function ProductDetail({ agregarAlCarrito }) {
+function ProductDetail({
+  agregarAlCarrito,
+  sistemaFavoritos,
+}) {
+
   const { id } = useParams();
 
   const [resultado, setResultado] = useState(null);
   const [mensaje, setMensaje] = useState('');
+  const [avisoFavorito, setAvisoFavorito] = useState(null);
 
   useEffect(() => {
     let activo = true;
@@ -188,6 +193,38 @@ function ProductDetail({ agregarAlCarrito }) {
   const cargando = resultado?.id !== id;
   const producto = cargando ? null : resultado.producto;
   const error = cargando ? '' : resultado.error;
+
+
+// Estado del favorito
+const esFavorito = producto
+  ? sistemaFavoritos?.esFavorito(producto.id) ?? false
+  : false;
+
+const procesandoFavorito =
+  sistemaFavoritos?.procesandoFavorito === producto?.id;
+
+const favoritoBloqueado =
+  !producto ||
+  !sistemaFavoritos ||
+  sistemaFavoritos.cargandoFavoritos ||
+  Boolean(sistemaFavoritos.procesandoFavorito);
+
+// Agregar o eliminar de favoritos
+async function manejarFavorito() {
+  if (favoritoBloqueado) return;
+
+  setAvisoFavorito(null);
+
+  const respuesta =
+    await sistemaFavoritos.alternarFavorito(producto.id);
+
+  setAvisoFavorito({
+    id: producto.id,
+    ok: respuesta.ok,
+    mensaje: respuesta.mensaje,
+  });
+}
+
 
   function agregarProducto() {
     if (!producto) return;
@@ -325,6 +362,64 @@ function ProductDetail({ agregarAlCarrito }) {
                   ¡Producto agregado al carrito correctamente!
                 </div>
               )}
+
+
+{/* Botón de favoritos */}
+<button
+  type="button"
+  className={`btn ${
+    esFavorito
+      ? 'btn-outline-danger'
+      : 'btn-outline-secondary'
+  } rounded-pill w-100 mt-3 py-3 fw-semibold d-flex align-items-center justify-content-center gap-2`}
+  onClick={manejarFavorito}
+  disabled={favoritoBloqueado}
+  aria-pressed={esFavorito}
+>
+  {procesandoFavorito ? (
+    <span
+      className="spinner-border spinner-border-sm"
+      role="status"
+      aria-label="Actualizando favorito"
+    />
+  ) : (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill={esFavorito ? '#dc3545' : 'none'}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+  )}
+
+  {procesandoFavorito
+    ? 'Actualizando...'
+    : esFavorito
+      ? 'Quitar de favoritos'
+      : 'Guardar en favoritos'}
+</button>
+
+{/* Aviso de favoritos */}
+{avisoFavorito?.id === producto.id && (
+  <div
+    className={`alert ${
+      avisoFavorito.ok
+        ? 'alert-success'
+        : 'alert-warning'
+    } mt-3`}
+    role="status"
+  >
+    {avisoFavorito.mensaje}
+  </div>
+)}
+
 
               <Link
                 to="/carrito"
