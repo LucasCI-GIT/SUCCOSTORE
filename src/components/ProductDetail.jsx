@@ -1,36 +1,8 @@
-
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import ImagenProducto from './ImagenProducto';
 
-function ImagenDetalle({ producto }) {
-  const [errorImagen, setErrorImagen] = useState(false);
-
-  return (
-    <div
-      className="rounded-4 overflow-hidden d-flex align-items-center justify-content-center"
-      style={{
-        minHeight: '350px',
-        background: 'linear-gradient(135deg, #eff6ff, #dbeafe)',
-      }}
-    >
-      {producto.imagen_url && !errorImagen ? (
-        <img
-          src={producto.imagen_url}
-          alt={producto.titulo}
-          onError={() => setErrorImagen(true)}
-          style={{
-            width: '100%',
-            maxHeight: '500px',
-            objectFit: 'contain',
-          }}
-        />
-      ) : (
-        <span style={{ fontSize: '100px' }}>🎨</span>
-      )}
-    </div>
-  );
-}
 
 function InformacionVendedor({ usuarioId }) {
   const [resultado, setResultado] = useState(null);
@@ -298,10 +270,11 @@ async function manejarFavorito() {
 
             {/* Imagen */}
             <div className="col-lg-6">
-              <ImagenDetalle
-                key={producto.imagen_url || 'sin-imagen'}
-                producto={producto}
-              />
+              <ImagenProducto
+  url={producto.imagen_url}
+  titulo={producto.titulo}
+  variante="detalle"
+/>
             </div>
 
             {/* Información */}

@@ -1,38 +1,7 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ImagenProducto from './ImagenProducto';
 
-function ImagenProducto({ producto }) {
-  const [errorImagen, setErrorImagen] = useState(false);
-
-  return (
-    <div
-      className="producto-imagen overflow-hidden"
-      style={{
-        height: '220px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {producto.imagen_url && !errorImagen ? (
-        <img
-          src={producto.imagen_url}
-          alt={producto.nombre}
-          loading="lazy"
-          onError={() => setErrorImagen(true)}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-        />
-      ) : (
-        <span>{producto.emoji || '🎨'}</span>
-      )}
-    </div>
-  );
-}
 
 function ProductCard({
   producto,
@@ -82,9 +51,11 @@ function ProductCard({
             aria-label={`Ver detalles de ${producto.nombre}`}
           >
             <ImagenProducto
-              key={producto.imagen_url || 'sin-imagen'}
-              producto={producto}
-            />
+  url={producto.imagen_url}
+  titulo={producto.nombre}
+  variante="catalogo"
+  emoji={producto.emoji}
+/>
           </Link>
 
           {/* Botón de favoritos */}

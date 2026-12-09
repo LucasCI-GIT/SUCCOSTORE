@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabase';
+import ImagenProducto from './ImagenProducto';
 
 const CAMPOS = 'id, titulo, descripcion, categoria, precio, imagen_url';
 
@@ -52,38 +53,6 @@ async function eliminarArchivo(ruta) {
     console.error('Error al eliminar imagen:', error);
     return false;
   }
-}
-
-// Componente para mostrar imágenes
-function ImagenPublicacion({ url, titulo }) {
-  const [errorImagen, setErrorImagen] = useState(false);
-
-
-  return (
-    <div
-      className="overflow-hidden d-flex align-items-center justify-content-center"
-      style={{
-        height: '220px',
-        background: 'linear-gradient(135deg, #eff6ff, #dbeafe)',
-      }}
-    >
-      {url && !errorImagen ? (
-        <img
-          src={url}
-          alt={titulo}
-          loading="lazy"
-          onError={() => setErrorImagen(true)}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-        />
-      ) : (
-        <span style={{ fontSize: '55px' }}>🎨</span>
-      )}
-    </div>
-  );
 }
 
 function MisPublicaciones({
@@ -592,11 +561,11 @@ function MisPublicaciones({
                 <div className="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
 
                   {/* Imagen de la publicación */}
-                  <ImagenPublicacion
-                    key={urlVisible || 'sin-imagen'}
-                    url={urlVisible}
-                    titulo={publicacion.titulo}
-                  />
+                  <ImagenProducto
+  url={urlVisible}
+  titulo={publicacion.titulo}
+  variante="publicacion"
+/>
 
                   <div className="card-body p-4 d-flex flex-column">
 

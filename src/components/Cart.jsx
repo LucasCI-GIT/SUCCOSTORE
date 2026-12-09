@@ -1,35 +1,7 @@
-
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-
-function ImagenProducto({ producto }) {
-  const [errorImagen, setErrorImagen] = useState(false);
-
-  return (
-    <div
-      className="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
-      style={{
-        width: '70px',
-        height: '70px',
-        background: 'linear-gradient(135deg, #eff6ff, #dbeafe)',
-        fontSize: '30px'
-      }}
-    >
-      {producto.imagen_url && !errorImagen ? (
-        <img
-          src={producto.imagen_url}
-          alt={producto.nombre || producto.titulo}
-          className="w-100 h-100"
-          style={{ objectFit: 'cover' }}
-          onError={() => setErrorImagen(true)}
-        />
-      ) : (
-        producto.emoji || '🎨'
-      )}
-    </div>
-  );
-}
+import ImagenProducto from './ImagenProducto';
 
 function Cart({
   carrito,
@@ -481,9 +453,11 @@ const comprasHabilitadas = entornoLocal || entornoDemo;
                 >
 
                   <ImagenProducto
-                    key={`${producto.id}-${producto.imagen_url}`}
-                    producto={producto}
-                  />
+  url={producto.imagen_url}
+  titulo={producto.nombre || producto.titulo}
+  variante="carrito"
+  emoji={producto.emoji}
+/>
 
                   <div
                     className="flex-grow-1"
