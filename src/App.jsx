@@ -15,9 +15,6 @@ import Favoritos from './components/Favoritos';
 import MisCompras from './components/MisCompras';
 import useFavoritos from './hooks/useFavoritos';
 
-// NO ELIMINAR AUN - TEST
-// import { productos } from './data/products';
-
 import './App.css';
 
 // Separar el carrito local del carrito de Cloud

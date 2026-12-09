@@ -536,7 +536,7 @@ const comprasHabilitadas = entornoLocal || entornoDemo;
           {/* Resumen del pedido */}
           <div className="col-lg-4">
 
-            <div classNamEl registroe="card border-0 shadow-sm rounded-4 p-4">
+            <div className="card border-0 shadow-sm rounded-4 p-4">
 
               <h5 className="fw-bold mb-4">
                 Resumen del pedido
